@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/reverse_turing/__init__.py
+src/reverse_turing/analyzer.py
+src/reverse_turing/challenges.py
+src/reverse_turing/cli.py
+src/reverse_turing/reporters.py
+src/reverse_turing.egg-info/PKG-INFO
+src/reverse_turing.egg-info/SOURCES.txt
+src/reverse_turing.egg-info/dependency_links.txt
+src/reverse_turing.egg-info/entry_points.txt
+src/reverse_turing.egg-info/top_level.txt
+tests/test_analyzer.py
+tests/test_cli.py
+tests/test_reporters.py

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reverse-turing"
+version = "1.0.0"
+description = "Detect if code is AI or human-written using AST analysis and stylistic quirks"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.9"
+authors = [
+    { name = "AKUMA-creator-ng" },
+]
+keywords = ["ai-detection", "code-analysis", "turing-test", "ast"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+reverse-turing = "reverse_turing.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AKUMA-creator-ng/Reverse-Turing-test"
+Repository = "https://github.com/AKUMA-creator-ng/Reverse-Turing-test"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100

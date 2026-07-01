@@ -1,0 +1,66 @@
+Metadata-Version: 2.4
+Name: reverse-turing
+Version: 1.0.0
+Summary: Detect if code is AI or human-written using AST analysis and stylistic quirks
+Author: AKUMA-creator-ng
+License-Expression: GPL-3.0-or-later
+Project-URL: Homepage, https://github.com/AKUMA-creator-ng/Reverse-Turing-test
+Project-URL: Repository, https://github.com/AKUMA-creator-ng/Reverse-Turing-test
+Keywords: ai-detection,code-analysis,turing-test,ast
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Quality Assurance
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+
+# Reverse Turing Test
+
+CLI tool that analyzes code and scores how likely it's AI-written.
+Uses AST analysis, naming heuristics, comment patterns, and stylistic quirks.
+
+## Usage
+
+```bash
+# Analyze a file
+python3 turing.py analyze file.py
+
+# Verbose breakdown
+python3 turing.py analyze -v file.py
+
+# Read from stdin
+cat file.py | python3 turing.py analyze -
+
+# Challenge mode — write code that passes as human
+python3 turing.py hunt
+
+# List challenges
+python3 turing.py hunt --list
+
+# Compare two files
+python3 turing.py compare a.py b.py
+```
+
+## Detection signals (Python)
+
+- Comment density and docstring coverage
+- Variable naming patterns (length, consistency, single-letter usage)
+- Type annotation density
+- Error handling defensiveness
+- Function length uniformity
+- Import structure
+- Stylistic inconsistencies (tabs, trailing space, line length)
+- Typos, TODOs, FIXMEs
+- Top-level clutter
+
+## Requirements
+
+Python 3.8+
+
+## License
+
+GPLv3
