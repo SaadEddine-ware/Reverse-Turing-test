@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse Turing Test — Can you code like a human?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #0a0a0f;
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+.header {
+    padding: 20px 24px;
+    background: #0f0f1a;
+    border-bottom: 1px solid #1a1a2e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.header h1 { font-size: 16px; }
+.header h1 .p { color: #6272a4; }
+.header h1 .turing { color: #50fa7b; }
+.header h1 .test { color: #ff5555; }
+.score-display { font-size: 13px; color: #6272a4; }
+.score-display span { color: #ffb86c; font-weight: 700; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+.challenge-panel, .editor-panel, .result-panel {
+    background: #0f0f1a;
+    border: 1px solid #1a1a2e;
+    border-radius: 8px;
+    padding: 20px;
+}
+.challenge-panel h2, .editor-panel h2, .result-panel h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6272a4;
+    margin-bottom: 12px;
+}
+.challenge-panel .difficulty {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+.diff-easy { background: #50fa7b22; color: #50fa7b; }
+.diff-medium { background: #ffb86c22; color: #ffb86c; }
+.diff-hard { background: #ff555522; color: #ff5555; }
+.diff-insane { background: #ff79c622; color: #ff79c6; }
+.challenge-panel .challenge-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.challenge-panel .description { font-size: 13px; line-height: 1.6; color: #c0c0d0; margin-bottom: 16px; }
+.challenge-panel .examples { background: #0a0a0f; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+.challenge-panel .examples .ex { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6272a4; padding: 4px 0; }
+.challenge-panel .ai-score { display: flex; gap: 16px; align-items: center; margin-top: 12px; padding: 12px; background: #0a0a0f; border-radius: 6px; }
+.challenge-panel .ai-score .label { font-size: 11px; color: #6272a4; }
+.challenge-panel .ai-score .value { font-size: 24px; font-weight: 800; }
+.challenge-panel .ai-score .value.low { color: #50fa7b; }
+.challenge-panel .ai-score .value.medium { color: #ffb86c; }
+.challenge-panel .ai-score .value.high { color: #ff5555; }
+.editor-panel textarea {
+    width: 100%;
+    height: 300px;
+    background: #0a0a0f;
+    border: 1px solid #1a1a2e;
+    border-radius: 4px;
+    color: #f8f8f2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+    tab-size: 2;
+}
+.editor-panel textarea:focus { border-color: #6272a4; }
+.editor-panel .actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn {
+    padding: 8px 20px;
+    border: 1px solid #1a1a2e;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.btn:hover { border-color: #6272a4; color: #f8f8f2; }
+.btn.primary { background: #ff5555; color: #fff; border-color: #ff5555; }
+.btn.primary:hover { background: #ff7777; }
+.btn.secondary { background: transparent; color: #6272a4; }
+.btn.switch-challenge { background: transparent; color: #8be9fd; border-color: #8be9fd44; }
+.btn.switch-challenge:hover { border-color: #8be9fd; }
+.result-panel .analysis { display: none; }
+.result-panel .analysis.visible { display: block; }
+.result-panel .verdict {
+    text-align: center;
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+.verdict.passed { background: #50fa7b11; border: 1px solid #50fa7b44; }
+.verdict.failed { background: #ff555511; border: 1px solid #ff555544; }
+.verdict .emoji { font-size: 48px; display: block; margin-bottom: 8px; }
+.verdict .title { font-size: 20px; font-weight: 700; }
+.verdict .title.pass { color: #50fa7b; }
+.verdict .title.fail { color: #ff5555; }
+.verdict .sub { font-size: 12px; color: #6272a4; margin-top: 4px; }
+.result-panel .factors { margin-top: 12px; }
+.factors .factor {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid #1a1a2e;
+    font-size: 12px;
+}
+.factors .factor:last-child { border-bottom: none; }
+.factors .factor .name { color: #6272a4; }
+.factors .factor .bad { color: #ff5555; }
+.factors .factor .good { color: #50fa7b; }
+.factors .factor .neutral { color: #ffb86c; }
+.history { grid-column: 1 / -1; }
+.history .entries { display: flex; gap: 8px; flex-wrap: wrap; }
+.history .entry {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    border: 1px solid #1a1a2e;
+}
+.history .entry.pass { border-color: #50fa7b44; color: #50fa7b; }
+.history .entry.fail { border-color: #ff555544; color: #ff5555; }
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #1e1e2e;
+    color: #f8f8f2;
+    border: 1px solid #44475a;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.progress-bar { height: 3px; background: #1a1a2e; flex-shrink: 0; }
+.progress-bar .fill { height: 100%; background: #ff5555; width: 0%; transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1><span class="p">∷</span> <span class="turing">REVERSE</span> <span class="test">TURING</span> <span class="p">TEST</span></h1>
+    <div class="score-display">Score: <span id="score">0</span> &nbsp;|&nbsp; Streak: <span id="streak">0</span></div>
+</div>
+
+<div class="container">
+    <div class="challenge-panel">
+        <h2>Challenge</h2>
+        <span class="difficulty" id="difficultyBadge">easy</span>
+        <div class="challenge-title" id="challengeTitle">Loading...</div>
+        <div class="description" id="challengeDesc">Please wait while we load a challenge.</div>
+        <div class="examples" id="examples"></div>
+        <div class="ai-score">
+            <div>
+                <div class="label">AI Solve Rate</div>
+                <div class="value medium" id="aiSolveRate">--</div>
+            </div>
+            <div>
+                <div class="label">Attempts</div>
+                <div class="value" style="color:#8be9fd;font-size:24px;font-weight:800;" id="attemptCount">0</div>
+            </div>
+            <div style="margin-left:auto;">
+                <button class="btn switch-challenge" id="nextChallenge">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="editor-panel">
+        <h2>Your Code</h2>
+        <textarea id="codeEditor" placeholder="Write code that AI can't write..."></textarea>
+        <div class="actions">
+            <button class="btn primary" id="submitBtn">Submit</button>
+            <button class="btn secondary" id="clearBtn">Clear</button>
+            <span style="margin-left:auto;font-size:11px;color:#44475a;" id="langHint">Python</span>
+        </div>
+    </div>
+
+    <div class="result-panel">
+        <h2>Verdict</h2>
+        <div class="analysis" id="analysis">
+            <div class="verdict" id="verdictBox">
+                <span class="emoji" id="verdictEmoji">🤖</span>
+                <div class="title" id="verdictTitle">Waiting...</div>
+                <div class="sub" id="verdictSub">Submit your code to see if it passes</div>
+            </div>
+            <div class="factors" id="factors"></div>
+        </div>
+        <div class="analysis visible" id="placeholder">
+            <div style="text-align:center;padding:24px;color:#44475a;">
+                <div style="font-size:48px;margin-bottom:8px;">🧠</div>
+                Write code that proves you're human.
+            </div>
+        </div>
+    </div>
+
+    <div class="history">
+        <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#6272a4;margin-bottom:12px;">History</h2>
+        <div class="entries" id="historyEntries">
+            <div style="color:#44475a;font-size:12px;">No attempts yet</div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHALLENGES = [
+    {
+        id: 1, title: "Write a cursed one-liner",
+        difficulty: "medium",
+        description: "Write a single line of Python code that works but no sane person would write. It must:\n• Be valid Python\n• Do something useful (reverse a string, sort, etc.)\n• Look like a crime against humanity",
+        examples: ["Input: 'hello'", "Output: 'olleh'", "Good: lambda s:s[::-1][::2]+s[::-1][1::2]  (needlessly complex)"],
+        ai_solve_rate: 15
+    },
+    {
+        id: 2, title: "Write code with a deliberate bug",
+        difficulty: "easy",
+        description: "Write a function that looks correct at first glance but has a subtle bug. The bug must be:\n• Not obvious (no SyntaxError)\n• Hard to spot in code review\n• Something a human would accidentally write",
+        examples: ["def sum_list(lst):\n    result = 0\n    for i in range(len(lst)):  # ← off by one bug\n        result += lst[i]\n    return result"],
+        ai_solve_rate: 5
+    },
+    {
+        id: 3, title: "Over-engineer a simple problem",
+        difficulty: "medium",
+        description: "Solve FizzBuzz using the most absurdly over-engineered approach possible. Use design patterns, OOP, abstract base classes, decorators, metaclasses, or anything ridiculous.",
+        examples: ["FizzBuzz with Strategy + Observer + Factory patterns. In 100+ lines."],
+        ai_solve_rate: 30
+    },
+    {
+        id: 4, title: "Write intentionally bad variable names",
+        difficulty: "easy",
+        description: "Write working code with the worst variable names imaginable. The names should be:\n• Technically legal\n• Confusing and misleading\n• Tell a story (all related theme)",
+        examples: ["x = 'hello'  # x is a string\nfor thing in x:\n    if thing == 'l':\n        stuff += 1  # 'stuff' not defined yet!"],
+        ai_solve_rate: 10
+    },
+    {
+        id: 5, title: "Unicode obfuscation",
+        difficulty: "insane",
+        description: "Write code that uses Unicode trickery (homoglyphs, zero-width characters, RTL markers) to hide something. The code should look normal but do something unexpected.",
+        examples: ["Using a Greek question mark ; instead of semicolon", "Zero-width spaces in identifiers"],
+        ai_solve_rate: 2
+    },
+    {
+        id: 6, title: "Write code that comments on itself",
+        difficulty: "hard",
+        description: "Write a function where the comments tell a completely different story than the code does. The comments should be confident and wrong, like a hallucinating AI.",
+        examples: ["# This uses binary search for O(log n) performance\ndef find(x, lst):\n    for i in lst:  # ← that's not binary search\n        if i == x:\n            return True\n    return False"],
+        ai_solve_rate: 8
+    },
+    {
+        id: 7, title: "Solve it the worst way possible",
+        difficulty: "medium",
+        description: "Pick a simple task (sorting, searching, counting) and solve it using the most inefficient algorithm possible. Bonus points for:\n• Worse than O(n!)\n• Uses recursion unnecessarily\n• Destroys memory",
+        examples: ["BogoSort: shuffle until sorted", "SleepSort: sleep for each value"],
+        ai_solve_rate: 25
+    },
+    {
+        id: 8, title: "Nonsensical docstrings",
+        difficulty: "easy",
+        description: "Write a function with technically correct docstring format but the content is completely unhinged. Must pass linters.",
+        examples: ["def add(a, b):\n    '''Adds two numbers using ancient Babylonian finger-counting techniques refined by the priests of Ra.'''\n    return a + b"],
+        ai_solve_rate: 12
+    },
+    {
+        id: 9, title: "Implement a terrible API",
+        difficulty: "hard",
+        description: "Design a function API that is intentionally terrible:\n• 15+ parameters\n• Confusing parameter order\n• Side effects\n• Global state\n• Mutates inputs unexpectedly",
+        examples: ["def process(data, verbose, debug, mode, flag, use_cache, cache_ttl, transform, on_error, retry, max_retries, timeout, headers, callback):"],
+        ai_solve_rate: 20
+    },
+    {
+        id: 10, title: "Goto implementation in Python",
+        difficulty: "insane",
+        description: "Implement a goto statement in Python using any trick (sys.settrace, exec, recursion, etc.). Must be callable like 'goto(label)' and actually jump execution.",
+        examples: ["goto('start')  # jumps to line with #start"],
+        ai_solve_rate: 5
+    }
+];
+
+let score = 0;
+let streak = 0;
+let totalAttempts = 0;
+let currentChallenge = 0;
+let history = [];
+
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function loadChallenge(index) {
+    const c = CHALLENGES[index];
+    document.getElementById('challengeTitle').textContent = c.title;
+    document.getElementById('challengeDesc').textContent = c.description;
+    const badge = document.getElementById('difficultyBadge');
+    badge.textContent = c.difficulty;
+    badge.className = 'difficulty diff-' + c.difficulty;
+    const ex = document.getElementById('examples');
+    ex.innerHTML = c.examples.map(e => '<div class="ex">' + e.replace(/\n/g, '<br>').replace(/ /g, '&nbsp;') + '</div>').join('');
+    const rate = document.getElementById('aiSolveRate');
+    rate.textContent = c.ai_solve_rate + '%';
+    rate.className = 'value ' + (c.ai_solve_rate < 10 ? 'low' : c.ai_solve_rate < 30 ? 'medium' : 'high');
+    document.getElementById('attemptCount').textContent = c.attempts || 0;
+    document.getElementById('codeEditor').value = '';
+    document.getElementById('analysis').classList.remove('visible');
+    document.getElementById('placeholder').classList.add('visible');
+}
+
+function analyzeCode(code, challenge) {
+    const factors = [];
+    let aiScore = 0;
+
+    const lines = code.split('\n');
+    const nonEmpty = lines.filter(l => l.trim());
+    const totalLines = nonEmpty.length;
+
+    // Factor 1: Comment ratio
+    const comments = nonEmpty.filter(l => l.trim().startsWith('#') || l.trim().startsWith('//') || l.trim().startsWith('"""') || l.trim().startsWith("'''"));
+    const commentRatio = totalLines > 0 ? comments.length / totalLines : 0;
+    if (commentRatio > 0.5) {
+        factors.push({ name: 'Too many comments — AI loves commenting', verdict: 'bad', score: 15 });
+    } else if (commentRatio < 0.05 && totalLines > 5) {
+        factors.push({ name: 'Too few comments — humans leave notes', verdict: 'good', score: -10 });
+    } else {
+        factors.push({ name: 'Comment ratio', verdict: 'neutral', score: 0 });
+    }
+
+    // Factor 2: Variable name length
+    const vars = code.match(/\b[a-zA-Z_][a-zA-Z0-9_]{0,20}\b(?=\s*=)/g) || [];
+    const avgVarLen = vars.length > 0 ? vars.reduce((s, v) => s + v.length, 0) / vars.length : 0;
+    if (avgVarLen > 8) {
+        factors.push({ name: 'Very descriptive names — AI style', verdict: 'bad', score: 10 });
+    } else if (avgVarLen < 3 && vars.length > 2) {
+        factors.push({ name: 'Short cryptic names — human style', verdict: 'good', score: -10 });
+    } else {
+        factors.push({ name: 'Variable naming', verdict: 'neutral', score: 0 });
+    }
+
+    // Factor 3: Perfection — no typos or quirks
+    const hasTypos = /\bteh\b|\bfo\b|\btaht\b|\bwokr\b/i.test(code);
+    if (hasTypos) {
+        factors.push({ name: 'Contains typos — definitely human', verdict: 'good', score: -20 });
+    }
+
+    // Factor 4: Inconsistent style
+    const hasMixed = (code.includes('    ') && code.includes('\t'));
+    if (hasMixed) {
+        factors.push({ name: 'Mixed tabs/spaces — chaotic human', verdict: 'good', score: -10 });
+    }
+
+    // Factor 5: Type annotations
+    const hasTypes = /:\s*(int|str|float|bool|list|dict|tuple|set|Optional|Union|Any|List|Dict)\b/.test(code);
+    if (hasTypes) {
+        factors.push({ name: 'Type hints — AI prefers them', verdict: 'bad', score: 10 });
+    }
+
+    // Factor 6: Error handling
+    const hasTryExcept = /\btry\b|\bexcept\b/i.test(code);
+    if (hasTryExcept) {
+        factors.push({ name: 'Error handling — actually responsible', verdict: 'bad', score: 5 });
+    }
+
+    // Factor 7: Single letter variables
+    const singleLetter = vars.filter(v => v.length === 1).length;
+    if (singleLetter > 3) {
+        factors.push({ name: 'Single-letter variables — chaotic evil', verdict: 'good', score: -15 });
+    }
+
+    // Factor 8: Docstrings
+    if (code.includes('"""') || code.includes("'''")) {
+        factors.push({ name: 'Has docstrings — responsible AI', verdict: 'bad', score: 8 });
+    }
+
+    // Factor 9: Import inside function
+    if (/\bimport\b.*\n/.test(code) && /\bdef\b/.test(code)) {
+        const importAfterDef = code.indexOf('import') > code.indexOf('def');
+        if (importAfterDef) {
+            factors.push({ name: 'Import inside function — desperate human', verdict: 'good', score: -10 });
+        }
+    }
+
+    // Factor 10: Long lines
+    const longLines = lines.filter(l => l.length > 100).length;
+    if (longLines > 2) {
+        factors.push({ name: 'Long lines — no time for formatting', verdict: 'good', score: -8 });
+    }
+
+    if (totalLines < 3) {
+        factors.push({ name: 'Very short — too lazy', verdict: 'good', score: -5 });
+    }
+
+    aiScore = factors.reduce((sum, f) => sum + f.score, 0);
+    aiScore = Math.max(0, Math.min(100, aiScore + 50));
+
+    const isAI = aiScore > 60;
+    return { factors, aiScore, isAI, totalLines };
+}
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+    const code = document.getElementById('codeEditor').value.trim();
+    if (!code) {
+        showToast('Write some code first!', 'error');
+        return;
+    }
+    const challenge = CHALLENGES[currentChallenge];
+    const analysis = analyzeCode(code, challenge);
+
+    totalAttempts++;
+    challenge.attempts = (challenge.attempts || 0) + 1;
+    document.getElementById('attemptCount').textContent = challenge.attempts;
+
+    const passed = !analysis.isAI;
+    if (passed) {
+        score += challenge.difficulty === 'easy' ? 1 : challenge.difficulty === 'medium' ? 3 : challenge.difficulty === 'hard' ? 5 : 10;
+        streak++;
+    } else {
+        streak = 0;
+    }
+
+    document.getElementById('score').textContent = score;
+    document.getElementById('streak').textContent = streak;
+
+    const placeholder = document.getElementById('placeholder');
+    placeholder.classList.remove('visible');
+    const analysisDiv = document.getElementById('analysis');
+    analysisDiv.classList.add('visible');
+
+    const verdictBox = document.getElementById('verdictBox');
+    verdictBox.className = 'verdict ' + (passed ? 'passed' : 'failed');
+    document.getElementById('verdictEmoji').textContent = passed ? '🧑‍💻' : '🤖';
+    document.getElementById('verdictTitle').textContent = passed ? 'HUMAN DETECTED' : 'AI DETECTED';
+    document.getElementById('verdictTitle').className = 'title ' + (passed ? 'pass' : 'fail');
+    document.getElementById('verdictSub').textContent = passed
+        ? 'Your code looks human-written. The Turing machine is fooled.'
+        : 'This looks like AI-generated code. Try being messier, more chaotic, more human.';
+
+    const factorsDiv = document.getElementById('factors');
+    factorsDiv.innerHTML = '';
+    analysis.factors.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'factor';
+        div.innerHTML = `<span class="name">${f.name}</span><span class="${f.verdict}">${f.verdict.toUpperCase()} (${f.score > 0 ? '+' : ''}${f.score})</span>`;
+        factorsDiv.appendChild(div);
+    });
+
+    const aiScoreDiv = document.createElement('div');
+    aiScoreDiv.className = 'factor';
+    aiScoreDiv.style.borderTop = '2px solid #1a1a2e';
+    aiScoreDiv.style.fontWeight = '700';
+    aiScoreDiv.innerHTML = `<span class="name">AI Score</span><span style="color:${analysis.aiScore > 60 ? '#ff5555' : '#50fa7b'}">${analysis.aiScore}%</span>`;
+    factorsDiv.appendChild(aiScoreDiv);
+
+    const e = document.createElement('div');
+    e.className = 'entry ' + (passed ? 'pass' : 'fail');
+    e.textContent = (passed ? '🧑 ' : '🤖 ') + challenge.title.slice(0, 20) + (challenge.title.length > 20 ? '…' : '');
+    document.getElementById('historyEntries').prepend(e);
+    if (document.querySelector('#historyEntries .entry:first-child')) {
+        document.querySelector('#historyEntries div:last-child')?.remove();
+    }
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+    document.getElementById('codeEditor').value = '';
+});
+
+document.getElementById('nextChallenge').addEventListener('click', () => {
+    currentChallenge = (currentChallenge + 1) % CHALLENGES.length;
+    loadChallenge(currentChallenge);
+});
+
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show' + (type === 'error' ? '' : '');
+    clearTimeout(toast._hide);
+    toast._hide = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+loadChallenge(0);
+</script>
+</body>
+</html>
