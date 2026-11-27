@@ -1,192 +1,223 @@
-# Reverse Turing Test
+<p align="center">
+  <img src="./assets/reverse-turing-test-banner.svg" alt="Reverse Turing Test: heuristic AI versus human code scoring using AST and style signals" width="100%">
+</p>
 
-**Detect if code is AI or human-written using AST analysis and stylistic quirks.**
+<p align="center">
+  <strong>Score source code for AI-like style, with the signals shown openly.</strong>
+</p>
 
-## What It Does
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-v1.0.0-bd93f9?style=for-the-badge&labelColor=0d1117">
+  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-28c840?style=for-the-badge&labelColor=0d1117">
+  <img alt="Standard library only" src="https://img.shields.io/badge/dependencies-stdlib%20only-febc2e?style=for-the-badge&labelColor=0d1117">
+  <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-ff2e88?style=for-the-badge&labelColor=0d1117">
+  <img alt="Heuristic" src="https://img.shields.io/badge/analysis-heuristic-8b949e?style=for-the-badge&labelColor=0d1117">
+</p>
 
-This tool analyzes source code and scores how likely it is to be AI-generated. It examines multiple signals — comment patterns, naming conventions, type annotations, error handling, and stylistic inconsistencies — to determine whether code was written by a human or an AI.
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#what-it-does">What it does</a> •
+  <a href="#install">Install</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#scoring">Scoring</a> •
+  <a href="#limitations">Limitations</a> •
+  <a href="#troubleshooting">Troubleshooting</a> •
+  <a href="#development">Development</a>
+</p>
 
-## Why Use It?
+---
 
-- **Code review** — identify AI-generated code in pull requests
-- **Education** — understand the stylistic differences between human and AI code
-- **Fun** — challenge yourself to write code that passes as human
-- **Research** — study patterns in AI-generated vs human-written code
+## Overview
 
-## How It Works
+**Reverse Turing Test** analyzes a source file and reports how closely its style matches patterns commonly associated with AI-generated code. Python files are inspected with the AST; other supported extensions use lighter regex-based checks. Each signal contributes a weighted positive or negative value to a score from 0 to 100.
 
-The analyzer examines code through multiple lenses:
+This is a heuristic experiment, not an authorship checker. Use the result as a prompt for review, not as a verdict about who wrote the code.
 
-### For Python (AST-based)
-1. **Parse the AST** — structural analysis of the code
-2. **Comment analysis** — AI comments 20-40% of lines; humans vary widely
-3. **Docstring coverage** — AI documents everything; humans are inconsistent
-4. **Naming patterns** — AI uses long, consistent names; humans use short/chaotic names
-5. **Type annotations** — AI annotates everything; humans skip them
-6. **Error handling** — AI is defensively typed; humans skip try/except
-7. **Function length** — AI writes uniform functions; humans vary wildly
-8. **Import structure** — AI groups imports at top; humans spread them
-9. **Style inconsistencies** — tabs, trailing whitespace, mixed indentation
-10. **Personal quirks** — typos, TODOs, line length violations
+<p align="center">
+  <img src="./assets/reverse-turing-test-demo.svg" alt="Terminal analysis output showing an AI score, verdict, and verbose signal breakdown" width="900">
+</p>
 
-### For Other Languages (regex-based)
-- Comment patterns for JS/TS/Go/Rust/C/Java
-- Variable naming analysis
-- Typo detection
-- Whitespace analysis
+<details>
+<summary><strong>Text transcript</strong></summary>
 
-Each signal has a **value** (positive = AI-like, negative = human-like) and a **weight** (how much it matters). The final score is:
-
-```
-score = 50 + sum(signal.value * signal.weight)
-```
-
-## Scoring
-
-| Score | Verdict | What It Means |
-|-------|---------|---------------|
-| 60-100 | AI-GENERATED | Very likely written by AI |
-| 45-60 | Probably AI-Generated | Tends toward AI patterns |
-| 30-45 | Probably Human-Written | Tends toward human patterns |
-| 0-30 | Human-Written | Very likely written by a human |
-
-## Installation
-
-```bash
-pip install reverse-turing
-```
-
-## Quick Start
-
-```bash
-# Analyze a file
-reverse-turing analyze file.py
-
-# Verbose breakdown
-reverse-turing analyze -v file.py
-
-# Compare two files
-reverse-turing compare ai_code.py human_code.py
-
-# Challenge mode
-reverse-turing hunt
-```
-
-## Usage
-
-### Analyze a File
-
-```bash
-reverse-turing analyze file.py           # Basic analysis
-reverse-turing analyze -v file.py        # Verbose with signal breakdown
-reverse-turing analyze -f json file.py   # JSON output
-reverse-turing analyze -                 # Read from stdin
-```
-
-Example output:
-```
+```text
+$ reverse-turing analyze example.py
   File:      example.py
   Language:  python
   AI Score:  61/100
   Verdict:   AI-GENERATED
 
+$ reverse-turing analyze -v example.py
   --- Signal Breakdown ---
   AI signals:
-    +  8.0  Docstring coverage             ████████████████
-           8/7 have docstrings — AI-perfect
-    +  3.0  Return type annotations        ██████
-           Return types annotated — thorough AI
-  Human signals:
-      +0.0  Comment density
-           Normal
+    +8.0  Docstring coverage
+    +3.0  Return type annotations
 ```
 
-### Compare Two Files
+</details>
+
+## What it does
+
+- **Python AST analysis** - checks comments, docstrings, naming, annotations, try/except density, function length uniformity, import placement, indentation, typos, TODOs, and top-level clutter.
+- **Other languages** - regex-based checks for comment density, variable naming, typos, TODO markers, and trailing whitespace based on the file extension.
+- **Weighted scoring** - starts at 50 and adds `signal.value * signal.weight`, clamped to the 0-100 range.
+- **Verbose breakdown** - shows which signals pushed the score toward AI or human patterns and why.
+- **Comparison** - reports two files side by side with their differing signals.
+- **Challenge mode** - eight prompts ask you to write code that scores as human.
+- **Text or JSON output** - `-f text` for people, `-f json` for scripts; `-` reads from stdin.
+
+## Why use it
+
+- **Code review** - surface a style signal worth discussing in a pull request.
+- **Education** - see which habits the heuristic treats as "AI-perfect" or "human chaos".
+- **Research** - inspect the individual signals instead of trusting a single number.
+- **Fun** - try the `hunt` challenges and see if your code passes as human.
+
+## Install
+
+### Requirements
+
+| Requirement | Details |
+|---|---|
+| Python | 3.9+ (`requires-python` in `pyproject.toml`) |
+| Dependencies | None at runtime; uses `ast`, `re`, `json`, and `pathlib` from the standard library |
+| Package index | Not currently published on PyPI; install from source |
+
+### From source
 
 ```bash
-reverse-turing compare a.py b.py
+git clone https://github.com/SaadEddine-ware/Reverse-Turing-test.git
+cd Reverse-Turing-test
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e .
+reverse-turing --version
 ```
 
-Shows side-by-side comparison of AI scores and signal differences.
-
-### Challenge Mode
+## Usage
 
 ```bash
-reverse-turing hunt              # Start challenge mode
-reverse-turing hunt --list       # List all challenges
-reverse-turing hunt --id 3       # Specific challenge
+# Analyze a file
+reverse-turing analyze example.py
+
+# Show every contributing signal
+reverse-turing analyze -v example.py
+
+# Machine-readable output
+reverse-turing analyze -f json example.py
+
+# Read from stdin
+cat example.py | reverse-turing analyze -
+
+# Compare two files
+reverse-turing compare ai_code.py human_code.py
+
+# Challenge mode
+reverse-turing hunt --list
+reverse-turing hunt --id 3
+reverse-turing hunt
 ```
 
-Challenges include:
-1. Write a cursed one-liner
-2. Over-engineer FizzBuzz
-3. Write a deliberate bug
-4. Terrible variable names
-5. Gaslight comments
-6. Write like a junior
-7. Maximum entropy
-8. The interview problem
+`hunt` prompts for code on stdin (Ctrl+D to finish on Unix, Ctrl+C to quit). In loop mode it advances through the eight challenges and checks each attempt against that challenge's target score. The eight prompts are: cursed one-liner, over-engineered FizzBuzz, deliberate bug, terrible variable names, gaslight comments, junior-style code, maximum entropy, and the interview problem.
 
-## Python API
+### Python API
 
 ```python
 from reverse_turing import Analyzer
 
-a = Analyzer()
-result = a.analyze(code, filename="example.py")
+result = Analyzer().analyze(code, filename="example.py")
 
-print(result["ai_score"])   # 0-100
-print(result["verdict"])    # "AI", "Probably AI", etc.
-print(result["signals"])    # List of detection signals
+print(result["ai_score"])  # 0-100
+print(result["verdict"])   # "AI", "Probably AI", "Probably Human", or "Human"
+print(result["signals"])   # list of weighted signal dicts
 ```
 
-## Signal Reference
+The result also includes `file` and `lang` (the language inferred from the filename extension).
 
-### AI Signals (positive value)
-| Signal | Weight | What It Means |
-|--------|--------|---------------|
-| Docstring coverage | 10 | Nearly every function has a docstring |
-| Naming patterns | 12 | Long, consistent variable names |
-| Type annotations | 10 | Arguments and returns are annotated |
-| Error handling | 8 | Lots of try/except blocks |
-| Function length uniformity | 8 | All functions are similar length |
-| Import structure | 4 | All imports at top, neatly organized |
-| Return type annotations | 6 | Functions have return type hints |
+## Scoring
 
-### Human Signals (negative value)
-| Signal | Weight | What It Means |
-|--------|--------|---------------|
-| Typos in code | 12 | Contains "teh", "taht", etc. |
-| TODOs/FIXMEs | 6 | Contains TODO comments |
-| Mixed indentation | 8 | Tabs and spaces mixed |
-| Single-letter variables | 10 | Lots of `x`, `i`, `j` |
-| No docstrings | 6 | Functions lack documentation |
-| Trailing whitespace | 5 | Lines end with spaces |
-| Line length violations | 4 | Lines over 120 chars |
+| Score | Verdict | Meaning in this tool |
+|---|---|---|
+| `> 60` | AI-GENERATED | Strongly matches the AI-style heuristics |
+| `> 45` | Probably AI-Generated | Leans toward AI patterns |
+| `> 30` | Probably Human-Written | Leans toward human patterns |
+| `<= 30` | Human-Written | Strongly matches the human-style heuristics |
 
-## Architecture
+### Selected Python signals
 
-```
-src/reverse_turing/
-  __init__.py      Public API
-  analyzer.py      Core analysis engine (AST + regex)
-  challenges.py    Challenge mode definitions
-  reporters.py     Text/JSON formatters
-  cli.py           CLI entry point
-tests/
-  fixtures/        Sample AI and human code
-  test_analyzer.py Analyzer tests
-  test_cli.py      CLI tests
-  test_reporters.py Report tests
-```
+| Signal | Direction | Weight | What triggers it |
+|---|---|---:|---|
+| Docstring coverage | AI | 10 | At least 80 percent of functions and classes documented |
+| Naming patterns | AI | 12 | Long, consistent names and few single-letter variables |
+| Type annotations | AI | 10 | Most arguments annotated |
+| Comment density | AI | 8 | More than 35 percent of non-empty lines are comments |
+| Error handling | AI | 8 | High `try`/`except` density |
+| Function length uniformity | AI | 8 | Low variance in function lengths |
+| Typos in code | Human | 12 | Words such as `teh`, `taht`, or `functon` |
+| Mixed indentation | Human | 8 | Tabs and spaces mixed in the same indent |
+| TODOs/FIXMEs | Human | 6 | TODO, FIXME, HACK, or XXX markers |
+| Trailing whitespace | Human | 5 | More than 10 percent of lines end in whitespace |
+| Top-level clutter | Human | 5 | More than 15 top-level AST nodes |
+
+Signals with a neutral value still appear in verbose output. Non-Python files use a smaller set: comment density, variable length, typos, TODOs, and trailing whitespace.
+
+## Behavior notes
+
+- Language detection uses the filename extension; unknown extensions fall back to generic regex analysis.
+- A Python file with a syntax error falls back to the generic analyzer instead of failing the command.
+- Verbose output groups signals by direction and sorts them by absolute contribution.
+- JSON output uses `file`, `lang`, `ai_score`, `verdict`, and `signals` keys; the short verdict labels differ from the colored text report labels.
+- `analyze` returns exit code 0 for a completed analysis and 1 when the input file does not exist.
 
 ## Limitations
 
-- The tool analyzes stylistic patterns, not actual AI model outputs
-- A human can write code that scores as "AI" if they follow best practices consistently
-- An AI can produce "human-like" code if prompted to include typos and inconsistencies
-- The scoring is heuristic — treat results as signals, not definitive answers
+- The tool recognizes style patterns, not the origin of code, and does not call any model or external service.
+- A human who follows best practices consistently will look "AI" to these heuristics.
+- An AI can be prompted to add typos, TODOs, and inconsistent formatting and score as "human".
+- Scores are signals for discussion. Do not use them as evidence of authorship or as an automated gate.
+
+## Troubleshooting
+
+<details>
+<summary><strong>File not found</strong></summary>
+
+`analyze` and `compare` check paths before reading them and print `[!] File not found`. Use a path relative to the current directory or an absolute path.
+
+</details>
+
+<details>
+<summary><strong>Language shows as unknown</strong></summary>
+
+Language is inferred from the filename suffix. Extensions such as `.py`, `.js`, `.ts`, `.go`, `.rs`, `.java`, `.sh`, and many others are mapped; anything else gets the generic regex analysis. Use a file with a recognized extension if you want the mapping applied.
+
+</details>
+
+<details>
+<summary><strong>Python output looks too simple</strong></summary>
+
+The analyzer only parses valid Python with `ast.parse`. If parsing fails, it silently uses the generic checks. Add `-v` to see which signals were actually produced.
+
+</details>
+
+<details>
+<summary><strong>Using the tool in a script</strong></summary>
+
+Use `reverse-turing analyze -f json <file>` and read `ai_score` and `signals` from the JSON document. The command exits with 0 for a completed analysis regardless of score.
+
+</details>
+
+## Development
+
+```bash
+git clone https://github.com/SaadEddine-ware/Reverse-Turing-test.git
+cd Reverse-Turing-test
+python -m pip install -e .
+python -m pytest tests -q
+```
+
+Tests use sample AI and human code in `tests/fixtures/` and cover the analyzer, reporters, and CLI. There is no CI workflow in this repository.
 
 ## License
 
-GPLv3
+GPL-3.0-or-later as declared in `pyproject.toml`. No LICENSE file is present in the repository; check the project metadata before reuse.

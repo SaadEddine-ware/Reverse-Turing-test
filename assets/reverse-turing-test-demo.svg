@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">Reverse Turing Test analysis demo</title>
+  <desc id="desc">Terminal demo showing a file scored 61 out of 100 with a verbose signal breakdown.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b0e"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <style>
+      text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .line { animation: appear 0.25s ease-out both; }
+      .l1 { animation-delay: 0.1s; } .l2 { animation-delay: 0.7s; } .l3 { animation-delay: 1.1s; }
+      .l4 { animation-delay: 1.6s; } .l5 { animation-delay: 2.2s; } .l6 { animation-delay: 2.8s; }
+      .l7 { animation-delay: 3.3s; } .l8 { animation-delay: 3.8s; }
+      .bad { animation: pulse 2s ease-in-out infinite; }
+      .cursor { animation: blink 1s steps(1) infinite; }
+      @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .line,.bad,.cursor { animation: none !important; opacity: 1; } }
+    </style>
+  </defs>
+  <rect width="1000" height="380" fill="url(#bg)"/>
+  <rect x="24" y="20" width="952" height="340" rx="14" fill="#0b1014" stroke="#2a343d" stroke-width="2"/>
+  <path d="M24 62 H976" stroke="#2a343d" stroke-width="1"/>
+  <circle cx="52" cy="41" r="6" fill="#ff5f57"/><circle cx="74" cy="41" r="6" fill="#febc2e"/><circle cx="96" cy="41" r="6" fill="#28c840"/>
+  <text x="124" y="47" font-size="14" fill="#8b949e">reverse-turing - analyze</text>
+  <text class="line l1" x="56" y="96" font-size="17" fill="#e6edf3">$ reverse-turing analyze -v example.py</text>
+  <text class="line l2" x="56" y="130" font-size="16" fill="#8b949e">  File:      example.py</text>
+  <text class="line l3" x="56" y="158" font-size="16" fill="#8b949e">  Language:  python</text>
+  <text class="line l4" x="56" y="186" font-size="16" fill="#bd93f9">  AI Score:  61/100</text>
+  <text class="line bad" x="56" y="214" font-size="16" fill="#ff5f57">  Verdict:   AI-GENERATED</text>
+  <text class="line l5" x="56" y="252" font-size="15" fill="#e6edf3">  Signal breakdown:</text>
+  <text class="line l6" x="56" y="282" font-size="15" fill="#ff5f57">    +8.0  Docstring coverage</text>
+  <text class="line l7" x="56" y="310" font-size="15" fill="#ff5f57">    +3.0  Return type annotations</text>
+  <text class="line l8" x="56" y="340" font-size="15" fill="#50fa7b">    -4.8  Mixed indentation</text>
+  <rect class="cursor" x="330" y="324" width="9" height="17" fill="#bd93f9"/>
+</svg>
